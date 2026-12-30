@@ -7,7 +7,7 @@
 <h2 id="stock">Inventory</h2>
 {% if items %}<div class="tablebox"><table>
 <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Visibility</th><th>Actions</th></tr></thead>
-<tbody>{% for p in items %}<tr><td><div class="mini"><img src="{{p.image}}" alt="" width="44" height="52"><div>{{p.name}}<small>{{p.brand}}</small></div></div></td><td>{{p.category}}</td><td>{{p.cents|money}}</td><td>{{p.stock}}</td><td>{{'Live' if p.active else 'Archived'}}</td><td><div class="mini"><a href="/edit_product/{{p.id}}" class="link">Edit</a><form method="post" action="/product/{{p.id}}/visibility" data-confirm="{{'Archive' if p.active else 'Publish'}} this listing?">{{csrf()}}<button class="link">{{'Archive' if p.active else 'Publish'}}</button></form></div></td></tr>{% endfor %}
+<tbody>{% for p in items %}<tr><td><div class="mini"><img src="{{p.image}}" alt="" width="44" height="52"><div>{{p.name}}<small>{{p.brand}}</small></div></div></td><td>{{p.category}}</td><td>{{p.cents|money(p.currency)}}</td><td>{{p.stock}}</td><td>{{'Live' if p.active else 'Archived'}}</td><td><div class="mini"><a href="/edit_product/{{p.id}}" class="link">Edit</a><form method="post" action="/product/{{p.id}}/visibility" data-confirm="{{'Archive' if p.active else 'Publish'}} this listing?">{{csrf()}}<button class="link">{{'Archive' if p.active else 'Publish'}}</button></form></div></td></tr>{% endfor %}
 </tbody></table></div>{% else %}<p>No listings yet. Add your first product to get started.</p>{% endif %}
 {% if admin %}
 <h2 id="orders">Orders</h2>{{order_list(rows)}}

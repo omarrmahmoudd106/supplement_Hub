@@ -6,6 +6,16 @@
 <p>{{current_user.username}} · {{current_user.role|capitalize}} {% if current_user.email %} · {{current_user.email}}{% endif %}</p>
 <div class="split equal">
 <form method="post" class="panel stack">{{csrf()}}<h2>Delivery details</h2>{{fields()}}<button class="btn black">Save details</button></form>
+{% if current_user.identity %}
+<div class="panel"><h2>{{current_user.identity.provider|capitalize}} account</h2>
+<p>Manage your sign-in through {{current_user.identity.provider|capitalize}}.</p>
+{% if current_user.role=='buyer' %}
+<details class="faq"><summary>Remove account {{icon("chevron")}}</summary>
+<form method="post" class="stack" action="/auth/delete" data-confirm="Permanently remove this account and anonymize its orders?">{{csrf()}}
+<label>Type DELETE to permanently remove your social sign-in, contact details and access to past orders.<input name="confirm" required pattern="DELETE"></label>
+<button class="btn black">Remove account</button>
+</form></details>{% endif %}</div>
+{% else %}
 <form method="post" class="panel stack">{{csrf()}}<h2>Change password</h2><input type="hidden" name="action" value="password"><label>Current password<input type="password" required name="old_password" autocomplete="current-password" maxlength="128"></label><label>New password<input type="password" required minlength="12" maxlength="128" placeholder="At least 12 characters" name="new_password" autocomplete="new-password"></label><button class="btn black">Change password</button></form>
-</div></section>
+{% endif %}</div></section>
 {% endblock %}

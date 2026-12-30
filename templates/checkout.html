@@ -6,7 +6,7 @@
 <form method="post" class="split" id="checkout">
  <div class="panel stack">{{csrf()}}<input type="hidden" name="receipt" value="{{session.receipt}}"><input type="hidden" name="cart">
  <h2>Delivery details</h2>{{fields()}}
- <h2>Payment</h2><div class="note">{{icon("truck")}}Cash on delivery · USD</div></div>
+ <h2>Payment</h2><div class="note">{{icon("truck")}}{{'Demo order · No charge' if config.DEMO else 'Cash on delivery'}} · EGP</div></div>
  <aside class="panel summary"><div class="spread"><h2>Your order</h2><a class="link" href="/cart">Edit</a></div>
  <div data-lines data-readonly></div><div class="spread grand">Total <strong data-total></strong></div>
  <button class="btn wide" data-has-items hidden>{{"Place demo order" if config.DEMO else "Place order"}} {{icon("arrow")}}</button></aside></form>

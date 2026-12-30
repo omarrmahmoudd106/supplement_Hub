@@ -1,14 +1,21 @@
 {% extends 'base.html' %}
-{% block title %}Protein, Creatine & Pre-Workout{% endblock %}
+{% block title %}Sports Nutrition in Egypt{% endblock %}
 {% block body %}
 <section class="hero">
- <img class="hero-art" src="/hero.webp" width="2038" height="771" fetchpriority="high" alt="Whey protein, creatine and pre-workout on a gym bench">
- <div class="wrap"><div class="hero-copy">
-   <div class="eyebrow"><i></i>Premium sports nutrition</div>
+ <img class="hero-art" src="/energy.webp" width="2061" height="763" fetchpriority="high" alt="">
+ <div class="wrap stage"><div class="hero-copy">
+   <div class="eyebrow"><i></i>Sports nutrition · Egypt</div>
    <h1>Fuel your<br><em>potential.</em></h1>
-   <p>From pre-workout to recovery, find the right supplements for every training day.</p>
-   <a class="btn primary" href="/shop">Shop now {{icon('arrow',21)}}</a>
- </div></div>
+   <p>Explore {{brand_count}} brands, compare prices in EGP and find your next training staple.</p>
+   <div class="hero-actions"><a class="btn primary" href="/shop">Shop all {{icon('arrow',21)}}</a>
+   <button class="btn finder" data-open="finder">{{icon('tune',20)}} Product finder</button></div>
+ </div>
+ {% if hero %}<div class="stage-products" aria-label="Shop the featured products">
+ {% for p in hero %}<a href="/product/{{p.id}}" class="jar" aria-label="Shop {{p.brand}} {{p.name}}, {{p.cents|money}}">
+  <img src="{{p.image}}" width="650" height="650" alt="" fetchpriority="high">
+  <span>{{icon('plus',18)}}</span><b>{{p.name}}<small>{{p.cents|money}}</small></b>
+ </a>{% endfor %}</div>{% endif %}
+ </div>
 </section>
 <section class="wrap categories">
  {{section_head('Shop by category')}}

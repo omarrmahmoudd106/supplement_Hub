@@ -4,14 +4,17 @@
 {% macro csrf() %}<input type="hidden" name="csrf_token" value="{{csrf_token()}}">{% endmacro %}
 {% macro logo() %}<a class="logo" href="/" aria-label="Supplement Hub home"><img width="44" height="40" src="/mark.svg" alt=""><span>Supplement<b>Hub</b></span></a>{% endmacro %}
 {% macro heart(p) %}<button type="button" class="save iconbtn" data-fav="{{p.id}}" aria-pressed="false" aria-label="Save {{p.name}}">{{icon('heart',20)}}</button>{% endmacro %}
+{% macro compare(p) %}<button type="button" class="compare" aria-label="Compare {{p.name}}" aria-pressed="false" data-compare="{{p.id}}">{{icon('compare',16)}} <span>Compare</span></button>{% endmacro %}
 {% macro card(p) %}
 <article class="product" data-id="{{p.id}}">
   <div class="photo">{{heart(p)}}<a href="/product/{{p.id}}" tabindex="-1" aria-hidden="true"><img src="{{p.image}}" alt="" loading="lazy" width="240" height="240"></a></div>
   <span class="brand">{{p.brand}}</span>
   <h3><a href="/product/{{p.id}}">{{p.name}}</a></h3>
+  {% if p.spec %}<span class="facts">{{p.spec.pack}}{% if p.spec.flavor %} · {{p.spec.flavor}}{% endif %}</span>{% endif %}
   <div class="spread"><strong class="price">{{p.cents|money}}</strong>
     <button class="add" data-add="{{p.id}}" {% if not p.stock %}disabled{%endif%}>{% if p.stock %}{{icon("plus",16)}} Add to cart{% else %}Sold out{% endif %}</button>
   </div>
+  <div class="card-tools">{{compare(p)}}{% if p.spec %}<small>{{p.serving_price|money}} / serving</small>{% endif %}</div>
 </article>
 {% endmacro %}
 {% macro section_head(title) %}<div class="spread section-head"><h2>{{title}}</h2><a href="/shop">View all {{icon("arrow",19)}}</a></div>{% endmacro %}
@@ -22,7 +25,7 @@
 {% endmacro %}
 {% macro order_list(rows) %}
 {% if rows %}<div class="tablebox"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Status</th><th>Total</th><th></th></tr></thead><tbody>
-{% for row in rows %}<tr><td>#{{row.id}}</td><td>{{row.placed.strftime('%d %b %Y')}}</td><td>{{row.full_name}}</td><td><span class="tag">{{row.status}}</span></td><td>{{row.total|money}}</td><td><a class="link" href="/order/{{row.id}}">View</a></td></tr>{% endfor %}
+{% for row in rows %}<tr><td>#{{row.id}}</td><td>{{row.placed.strftime('%d %b %Y')}}</td><td>{{row.full_name}}</td><td><span class="tag">{{row.status}}</span></td><td>{{row.total|money(row.currency)}}</td><td><a class="link" href="/order/{{row.id}}">View</a></td></tr>{% endfor %}
 </tbody></table></div>
 {% else %}<div class="empty"><h3>No orders yet</h3><a href="/shop" class="btn black">Browse products {{icon("arrow")}}</a></div>{% endif %}
 {% endmacro %}
