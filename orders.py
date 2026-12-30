@@ -45,6 +45,7 @@ def reserve(lines):
             .where(
                 Product.id == pid,
                 Product.active.is_(True),
+                Product.currency == "EGP",
                 Product.stock >= qty,
                 Product.cents == price,
             )
@@ -61,6 +62,9 @@ def reserve(lines):
                 "name": product.name,
                 "cents": product.cents,
                 "brand": product.brand,
+                "currency": product.currency,
+                "pack": product.spec["pack"] if product.spec else "",
+                "flavor": product.spec["flavor"] if product.spec else "",
             }
         )
     return snapshots, total

@@ -1,16 +1,16 @@
-{% from 'ui.html' import icon, logo, csrf, card, section_head, heart, order_list, fields with context %}
+{% from 'ui.html' import icon, logo, csrf, card, section_head, compare, heart, order_list, fields with context %}
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Sports Nutrition{% endblock %} · Supplement Hub</title>
-<meta name="description" content="Explore protein, creatine, pre-workout, amino acids, vitamins and hydration at Supplement Hub. Compare brands, save favorites and manage orders.">
-<meta name="theme-color" content="#101010">
+<meta name="description" content="Explore protein, creatine, pre-workout, amino acids, vitamins and mass gainers at Supplement Hub. Compare brands, save favorites and manage orders.">
+<meta name="theme-color" content="#0f0b20">
 <link rel="icon" href="/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=eg1">
 <script type="application/json" id="catalog">{{catalog|tojson}}</script>
-<script defer src="/ui.js"></script>
+<script defer src="/ui.js?v=eg1"></script>
 </head>
 <body>
 {% include "icons.html" %}
@@ -26,6 +26,7 @@
     {% for cat in categories %}<a href="/shop?category={{cat|urlencode}}">{{cat}}</a>{% endfor %}
    </div></details>
    <button data-open="brands">Brands</button>
+   <button data-open="finder">Product finder</button>
    <a href="/about" {% if request.path=='/about' %}aria-current="page"{% endif %}>About us</a>
   </nav>
   <div class="actions">
@@ -45,8 +46,8 @@
 {% block body %}{% endblock %}
 </main>
 <footer><div class="wrap">
- <div class="footer-inner">{{logo()}}<div><a href="/shop">Shop all</a><button data-open="brands">Brands</button><a href="/about">About us</a><a href="/wishlist">Wishlist</a><a href="/orders" {% if preview %}data-open="offline"{% endif %}>My orders</a></div></div>
- <div class="spread fine"><span>© 2026 Supplement Hub{% if config.DEMO %} · Demo store{% endif %}</span><span>United States Dollar (USD)</span></div>
+ <div class="footer-inner">{{logo()}}<div><a href="/shop">Shop all</a><button data-open="brands">Brands</button><a href="/about">About us</a><a href="/wishlist">Wishlist</a><a href="/privacy">Privacy</a><a href="/orders" {% if preview %}data-open="offline"{% endif %}>My orders</a></div></div>
+ <div class="spread fine"><span>© 2026 Supplement Hub{% if config.DEMO %} · Demo store{% endif %}</span><span>Egypt · EGP</span></div>
 </div></footer>
 {% macro dialog(id,title,css='') %}<dialog id="{{id}}" aria-labelledby="{{id}}-title" class="{{css}}"><div class="dialogtop spread"><h2 id="{{id}}-title">{{title}}</h2><button type="button" class="iconbtn" aria-label="Close" data-close>{{icon('close')}}</button></div>{{caller()}}</dialog>{% endmacro %}
 {% call dialog('search','Search products') %}
@@ -57,7 +58,7 @@
 <div class="brand-list">{% for brand in catalog|map(attribute='brand')|unique|sort %}<a href="/shop?brand={{brand|urlencode}}">{{brand}}{{icon('arrow',17)}}</a>{% endfor %}</div>
 {% endcall %}
 {% call dialog('navigation','Menu','drawer left') %}
-<div class="menu"><a href="/">Home</a><a href="/shop">Shop all</a><button data-open="brands">Brands</button><a href="/about">About us</a><a href="/wishlist">Wishlist</a>
+<div class="menu"><button data-open="finder">Product finder</button><a href="/">Home</a><a href="/shop">Shop all</a><button data-open="brands">Brands</button><a href="/about">About us</a><a href="/wishlist">Wishlist</a><a href="/privacy">Privacy</a>
 {% if current_user.is_authenticated %}<a href="/dashboard">Dashboard</a><a href="/orders">My orders</a><a href="/profile">Profile</a><form method="post" action="/logout">{{csrf()}}<button>Sign out</button></form>{% else %}<a href="/login" {% if preview %}data-open="offline"{% endif %}>Sign in</a>{% endif %}</div>
 {% endcall %}
 {% call dialog('basket','Your cart','drawer') %}
@@ -65,5 +66,21 @@
 <button class="continue" data-close>Continue shopping</button>
 {% endcall %}
 {% if preview %}{% call dialog('offline','Store preview') %}<p>Browse the catalog, save favorites and build your cart. Accounts and checkout are paused until the store opens.</p><a class="btn black" href="/shop">Shop all</a>{% endcall %}{% endif %}
+{% call dialog('finder','Product finder') %}
+<form action="/shop" class="stack" id="finder-form">
+<label>What are you shopping for?
+<select name="category"><option value="">All categories</option>{% for c in categories %}<option>{{c}}</option>{% endfor %}</select></label>
+<label>Maximum price in EGP
+<input name="budget" type="number" min="1" step="1" max="999999" placeholder="Any budget"></label>
+<div class="matches" aria-live="polite"></div>
+<button class="btn wide" type="submit">Show products {{icon('arrow')}}</button>
+</form>
+{% endcall %}
+{% call dialog('compare','Compare products') %}
+<div id="comparison"></div>
+<button class="continue" data-close>Continue shopping</button>
+{% endcall %}
+<div id="compare-bar" hidden><button data-open="compare">{{icon('compare',18)}} Compare <span></span></button>
+<button aria-label="Clear comparison" id="compare-clear">{{icon('close',18)}}</button></div>
 <div id="toast" role="status" hidden></div>
 </body></html>

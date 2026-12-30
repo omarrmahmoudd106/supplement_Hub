@@ -9,3 +9,4 @@ python-dotenv==1.2.2
 Pillow==13.0.0
 requests==2.34.2
 cryptography==50.0.0
+google-auth==2.63.7

@@ -5,10 +5,11 @@
  <div class="crumb"><a href="/">Home</a>{{icon("right",14)}}{{'Wishlist' if saved else 'Shop'}}</div>
  <div class="spread"><h1>{{'Your wishlist' if saved else 'All products'}}</h1><span class="muted" id="results" aria-live="polite"></span></div>
  <form class="filters">
-  <label class="find">{{icon("search",19)}}<input type="search" name="search" aria-label="Filter products" maxlength="80" placeholder="Search products"></label>
+  <label class="find">{{icon("search",19)}}<input type="search" name="search" aria-label="Filter products" maxlength="80" placeholder="Name, flavor, size…"></label>
   <select name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option>{{c}}</option>{% endfor %}</select>
   <select name="brand" aria-label="Brand"><option value="">All brands</option>{% for b in items|map(attribute='brand')|unique|sort %}<option>{{b}}</option>{% endfor %}</select>
-  <select name="sort" aria-label="Sort products"><option value="">Featured</option><option value="asc">Price, low to high</option><option value="desc">Price, high to low</option><option value="new">Newest</option></select>
+  <input name="budget" aria-label="Maximum price in EGP" type="number" min="1" max="999999" placeholder="Max EGP">
+  <select name="sort" aria-label="Sort products"><option value="">Featured</option><option value="asc">Price, low to high</option><option value="desc">Price, high to low</option><option value="serving">Cost per serving</option><option value="new">Newest</option></select>
  </form>
  <div class="products" id="listing">{% for p in items %}{{card(p)}}{% endfor %}</div>
  <div class="empty" id="no-results" hidden><h3>{{'No saved products here' if saved else 'No results found'}}</h3><p>{{'Use the heart on a product to save it on this device.' if saved else 'Try another name or clear the filters.'}}</p><a class="btn black" href="/shop">View all products</a></div>

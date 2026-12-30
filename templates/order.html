@@ -7,9 +7,9 @@
 <div class="spread"><h1>Order #{{order.id}}</h1><span class="tag">{{order.status}}</span></div>
 <p>{{order.placed.strftime('%d %b %Y · %H:%M')}} UTC</p>
 <div class="split"><div class="panel summary"><h2>Order details</h2>
-{% for line in order.lines %}<div class="spread row"><span>{{line.qty}} × {{line.name}}<small>{{line.brand}}</small></span><strong>{{(line.cents*line.qty)|money}}</strong></div>{% endfor %}
-<div class="spread grand">Total<strong>{{order.total|money}}</strong></div></div>
-<aside class="panel stack"><h2>Delivery</h2><div>{{order.full_name}}<p>{{order.phone}}<br>{{order.address}}</p></div><div class="note">{{icon("truck")}}Cash on delivery</div>
+{% for line in order.lines %}<div class="spread row"><span>{{line.qty}} × {{line.name}}<small>{{line.brand}}{% if line.pack %} · {{line.pack}}{% endif %}{% if line.flavor %} · {{line.flavor}}{% endif %}</small></span><strong>{{(line.cents*line.qty)|money(order.currency)}}</strong></div>{% endfor %}
+<div class="spread grand">Total<strong>{{order.total|money(order.currency)}}</strong></div></div>
+<aside class="panel stack"><h2>Delivery</h2><div>{{order.full_name}}<p>{{order.phone}}<br>{{order.address}}</p></div><div class="note">{{icon("truck")}}{{'Demo order · No charge' if config.DEMO else 'Cash on delivery'}}</div>
 {% for status in statuses[order.status] if current_user.role=='admin' or (status=='Cancelled' and order.status=='Pending') %}
 <form method="post" action="/order/{{order.id}}/status" {% if status=='Cancelled' %}data-confirm="Cancel this order and return its items to stock?"{% endif %}>{{csrf()}}<input type="hidden" name="status" value="{{status}}"><button class="btn wide {{'outline' if status=='Cancelled' else 'black'}}">{{'Cancel order' if status=='Cancelled' else 'Mark as '+status|lower}}</button></form>
 {% endfor %}</aside></div></section>
