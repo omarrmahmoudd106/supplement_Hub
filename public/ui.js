@@ -3,15 +3,15 @@ const $ = (q, parent = document) => parent.querySelector(q);
 const $$ = (q, parent = document) => Array.from(parent.querySelectorAll(q));
 const catalog = JSON.parse($("#catalog").textContent);
 const products = new Map(catalog.map((p) => [p.id, p]));
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
+const money = (cents) => "EGP " + (cents / 100).toLocaleString("en-US", {
+  minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2,
 });
-const money = (cents) => currency.format(cents / 100);
-const match = (p, text) =>
-  (p.name + " " + p.brand + " " + p.category)
-    .toLowerCase()
-    .includes(text.trim().toLowerCase());
+const normalize = (s) => s.toLowerCase().replace(/(\d)\s+(?=kg|g\b)/g, "$1").replaceAll("-", " ");
+function match(p, text) {
+  const haystack = normalize([p.name, p.brand, p.category, p.flavor, p.pack,
+    p.servings && p.servings + " servings"].join(" "));
+  return normalize(text.trim()).split(/\s+/).every((word) => haystack.includes(word));
+}
 let toastTimer;
 function notify(text) {
   const toast = $("#toast");
@@ -22,7 +22,7 @@ function notify(text) {
 }
 function read(key) {
   try {
-    const data = JSON.parse(localStorage.getItem("hub." + key));
+    const data = JSON.parse(localStorage.getItem("hub.egp." + key));
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
@@ -30,7 +30,7 @@ function read(key) {
 }
 function write(key, value) {
   try {
-    localStorage.setItem("hub." + key, JSON.stringify(value));
+    localStorage.setItem("hub.egp." + key, JSON.stringify(value));
   } catch {
     notify("Allow browser storage to save your changes.");
   }
@@ -67,7 +67,9 @@ function suggestions() {
   for (const p of matches) {
     const link = make("a", undefined, "found");
     link.href = "/product/" + p.id;
-    link.append(image(p), make("span", p.name), make("b", money(p.cents)));
+    const info = make("span", p.name);
+    info.append(make("small", [p.brand, p.pack, p.flavor].filter(Boolean).join(" · ")));
+    link.append(image(p), info, make("b", money(p.cents)));
     results.append(link);
   }
   if (!matches.length)
@@ -122,10 +124,12 @@ function filter(update = false) {
       (!savedOnly || saved.has(p.id)) &&
       (!cat || p.category === cat) &&
       (!brand || p.brand === brand) &&
+      (!params.get("budget") || p.cents <= Number(params.get("budget")) * 100) &&
       match(p, params.get("search") || ""),
   );
   if (sort === "asc") ordered.sort((a, b) => a.cents - b.cents);
   if (sort === "desc") ordered.sort((a, b) => b.cents - a.cents);
+  if (sort === "serving") ordered.sort((a,b) => (a.perServing ?? Infinity) - (b.perServing ?? Infinity));
   if (sort === "new") ordered.reverse();
   for (const node of $$(".product", listing)) node.hidden = true;
   for (const p of ordered) {
@@ -199,7 +203,7 @@ function line(p, q, readonly) {
   name.href = "/product/" + p.id;
   info.append(
     name,
-    make("small", readonly ? q + " × " + money(p.cents) : p.brand),
+    make("small", [p.brand, p.pack, p.flavor, readonly ? q + " × " + money(p.cents) : ""].filter(Boolean).join(" · ")),
   );
   if (!readonly) {
     const qty = make("div", undefined, "quantity");
@@ -273,6 +277,7 @@ document.addEventListener("click", (event) => {
   }
   if (btn.hasAttribute("data-close")) btn.closest("dialog").close();
   if (btn.hasAttribute("data-dismiss")) btn.closest(".flash").remove();
+  if (data.compare) toggleCompare(Number(data.compare));
   if (data.fav) {
     const id = Number(data.fav);
     if (saved.has(id)) saved.delete(id);
@@ -297,7 +302,63 @@ document.addEventListener("submit", (e) => {
   if (e.target.id === "checkout" && cart.size)
     $("button[type=submit],button.btn", e.target).disabled = true;
 });
+const finder = $("#finder-form");
+function showMatches() {
+  const {category, budget} = finder.elements;
+  const count = catalog.filter((p) => (!category.value || category.value === p.category) &&
+    (!budget.value || p.cents <= Number(budget.value) * 100)).length;
+  $(".matches").textContent = count ? count + (count === 1 ? " matching product" : " matching products")
+    : "No matches. Try a higher budget or a different category.";
+  $("button", finder).disabled = !count;
+}
+finder.addEventListener("input", showMatches);
+showMatches();
+
+let selected = new Set();
+function toggleCompare(id) {
+  if (selected.has(id)) selected.delete(id);
+  else if (selected.size < 3) selected.add(id);
+  else return openPanel("compare");
+  write("compare", [...selected]);
+  drawComparison();
+}
+$("#compare-clear").addEventListener("click", () => {
+  selected.clear();
+  write("compare", []);
+  drawComparison();
+});
+function drawComparison() {
+  for (const btn of $$("[data-compare]")) {
+    const active = selected.has(Number(btn.dataset.compare));
+    btn.setAttribute("aria-pressed", String(active));
+    $("span",btn).textContent = active ? "Selected" : "Compare";
+  }
+  $("#compare-bar").hidden = !selected.size;
+  $("#compare-bar span").textContent = selected.size + "/3";
+  const grid = $("#comparison");
+  grid.replaceChildren();
+  if (!selected.size) return $("#compare").close();
+  for (const id of selected) {
+    const p = products.get(id);
+    const item = make("div", undefined, "compare-item");
+    const link = make("a", p.name);
+    link.href = "/product/" + id;
+    const remove = make("button", "Remove", "link");
+    remove.addEventListener("click", () => toggleCompare(id));
+    item.append(image(p), make("small", p.brand), link, make("strong", money(p.cents)));
+    for (const [label,value] of [["Pack",p.pack],["Flavor",p.flavor],
+      ["Servings",p.servings],["Per serving",p.perServing && money(p.perServing)]]) {
+      const row = make("div");
+      row.append(make("small", label), make("b", value || "—"));
+      item.append(row);
+    }
+    item.append(remove);
+    grid.append(item);
+  }
+}
 function sync() {
+  selected = new Set(read("compare").filter(id => products.has(id)).slice(0,3));
+  drawComparison();
   saved = new Set(read("saved").filter((id) => products.has(id)));
   restore();
   drawCart();
