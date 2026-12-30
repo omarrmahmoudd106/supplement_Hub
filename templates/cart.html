@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Your cart{% endblock %}
 {% block body %}
+{% if config.DEMO %}<p class="flash wrap">Demo store · Use sample details only. No payment or delivery will take place.</p>{% endif %}
 <section class="wrap page"><h1>Your cart</h1>
 <div class="split">
  <div><div data-lines></div><a class="link" href="/shop">Continue shopping</a></div>

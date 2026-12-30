@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Checkout{% endblock %}
 {% block body %}
+{% if config.DEMO %}<p class="flash wrap">Demo store · Use sample details only. No payment or delivery will take place.</p>{% endif %}
 <section class="wrap page"><h1>Checkout</h1>
 <form method="post" class="split" id="checkout">
  <div class="panel stack">{{csrf()}}<input type="hidden" name="receipt" value="{{session.receipt}}"><input type="hidden" name="cart">
@@ -8,6 +9,6 @@
  <h2>Payment</h2><div class="note">{{icon("truck")}}Cash on delivery · USD</div></div>
  <aside class="panel summary"><div class="spread"><h2>Your order</h2><a class="link" href="/cart">Edit</a></div>
  <div data-lines data-readonly></div><div class="spread grand">Total <strong data-total></strong></div>
- <button class="btn wide" data-has-items hidden>Place order {{icon("arrow")}}</button></aside></form>
+ <button class="btn wide" data-has-items hidden>{{"Place demo order" if config.DEMO else "Place order"}} {{icon("arrow")}}</button></aside></form>
 </section>
 {% endblock %}

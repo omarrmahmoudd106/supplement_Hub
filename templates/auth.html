@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}{{'Create an account' if signup else 'Sign in'}}{% endblock %}
 {% block body %}
+{% if config.DEMO %}<p class="flash wrap">Demo store · Use sample details only. No payment or delivery will take place.</p>{% endif %}
 <section class="wrap page auth"><div class="panel">
 <div class="eyebrow"><i></i>Supplement Hub</div><h1>{{'Create account' if signup else 'Welcome back'}}</h1>
 <form class="stack" method="post">{{csrf()}}

@@ -46,7 +46,7 @@
 </main>
 <footer><div class="wrap">
  <div class="footer-inner">{{logo()}}<div><a href="/shop">Shop all</a><button data-open="brands">Brands</button><a href="/about">About us</a><a href="/wishlist">Wishlist</a><a href="/orders" {% if preview %}data-open="offline"{% endif %}>My orders</a></div></div>
- <div class="spread fine"><span>© 2026 Supplement Hub</span><span>United States Dollar (USD)</span></div>
+ <div class="spread fine"><span>© 2026 Supplement Hub{% if config.DEMO %} · Demo store{% endif %}</span><span>United States Dollar (USD)</span></div>
 </div></footer>
 {% macro dialog(id,title,css='') %}<dialog id="{{id}}" aria-labelledby="{{id}}-title" class="{{css}}"><div class="dialogtop spread"><h2 id="{{id}}-title">{{title}}</h2><button type="button" class="iconbtn" aria-label="Close" data-close>{{icon('close')}}</button></div>{{caller()}}</dialog>{% endmacro %}
 {% call dialog('search','Search products') %}

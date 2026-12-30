@@ -12,6 +12,7 @@ from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.pool import NullPool
 from werkzeug.exceptions import HTTPException
 
+import snapshots
 from accounts import accounts
 from management import management
 from models import Account, Product, categories, db, initialize, statuses
@@ -41,9 +42,14 @@ def create_app(settings=None):
     if uri.startswith(("postgres://", "postgresql://")):
         uri = "postgresql+psycopg://" + uri.split("://", 1)[1]
     remote = uri.startswith("postgresql+psycopg://")
+    store = (settings or {}).get("DEMO_STORE") or (
+        snapshots.configured_store() if hosted and not remote else None
+    )
     # No personal data or orders on an unconfigured serverless deployment.
     preview = hosted and not (
-        remote and len(secret) >= 32 and password.startswith(("scrypt:", "pbkdf2:"))
+        (remote or store)
+        and len(secret) >= 32
+        and password.startswith(("scrypt:", "pbkdf2:"))
     )
     if preview:
         uri, password = "sqlite://", ""
@@ -66,14 +72,22 @@ def create_app(settings=None):
         MAX_CONTENT_LENGTH=3 * 1024 * 1024,
         WTF_CSRF_TIME_LIMIT=10800,
     )
+    if store and not preview:
+        app.config.update(
+            SQLALCHEMY_DATABASE_URI="sqlite:////tmp/hub-request.db",
+            SQLALCHEMY_ENGINE_OPTIONS=snapshots.snapshot_options(),
+            DEMO=True,
+        )
     if settings:
         app.config.update(settings)
     db.init_app(app)
     login.init_app(app)
+    if app.config.get("DEMO"):
+        snapshots.install(app, store)
 
     @app.before_request
     def prepare():
-        if request.endpoint == "static":
+        if request.endpoint in ("static", None):
             return
         if app.config["PREVIEW"] and (
             request.method not in ("GET", "HEAD", "OPTIONS")
@@ -119,9 +133,7 @@ def create_app(settings=None):
             "categories": categories,
             "statuses": statuses,
             "preview": app.config["PREVIEW"],
-            "catalog": [p.public() for p in products()]
-            if app.extensions.get("store_ready")
-            else [],
+            "catalog": [p.public() for p in products()] if g.get("store_ready") else [],
         }
 
     @app.get("/")

@@ -3,7 +3,7 @@
 {% block body %}
 <section class="wrap page">
 <div class="crumb"><a href="/{{'admin#orders' if current_user.role=='admin' else 'orders'}}">Orders</a>{{icon('right',14)}}#{{order.id}}</div>
-{% if placed %}<div class="flash" data-placed>{{icon("check")}} Order placed. You’ll pay in cash on delivery.</div>{% endif %}
+{% if placed %}<div class="flash" data-placed>{{icon("check")}} {{'Demo order placed. No payment or shipping is due.' if config.DEMO else 'Order placed. You’ll pay in cash on delivery.'}}</div>{% endif %}
 <div class="spread"><h1>Order #{{order.id}}</h1><span class="tag">{{order.status}}</span></div>
 <p>{{order.placed.strftime('%d %b %Y · %H:%M')}} UTC</p>
 <div class="split"><div class="panel summary"><h2>Order details</h2>

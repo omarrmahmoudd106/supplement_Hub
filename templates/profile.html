@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}My profile{% endblock %}
 {% block body %}
+{% if config.DEMO %}<p class="flash wrap">Demo store · Use sample details only. No payment or delivery will take place.</p>{% endif %}
 <section class="wrap page"><div class="spread"><h1>My profile</h1><a class="link" href="/dashboard">Dashboard</a></div>
 <p>{{current_user.username}} · {{current_user.role|capitalize}} {% if current_user.email %} · {{current_user.email}}{% endif %}</p>
 <div class="split equal">

@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
 
-from flask import current_app
+from flask import current_app, g
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
@@ -98,7 +98,10 @@ def initialize():
     """Serialize initial catalog creation across both workers and serverless instances."""
     app = current_app._get_current_object()
     with _setup_lock:
-        if app.extensions.get("store_ready"):
+        if g.get("initial") or (
+            not app.config.get("DEMO") and app.extensions.get("store_ready")
+        ):
+            g.store_ready = True
             return
         with db.engine.begin() as conn:
             if conn.dialect.name == "postgresql":
@@ -120,4 +123,5 @@ def initialize():
                         username="admin", password=password, role="admin"
                     )
                 )
+        g.store_ready = True
         app.extensions["store_ready"] = True
