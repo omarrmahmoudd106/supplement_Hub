@@ -1,4 +1,4 @@
-"""Store data. Money is integer US cents. Order lines retain the price and title."""
+"""Store data. Amounts use integer minor units. Order lines retain the price and title."""
 
 import json
 from datetime import UTC, datetime
@@ -8,7 +8,7 @@ from threading import Lock
 from flask import current_app, g
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 
 db = SQLAlchemy()
 categories = (
@@ -17,7 +17,7 @@ categories = (
     "Pre-Workout",
     "Amino Acids",
     "Vitamins",
-    "Hydration",
+    "Mass Gainers",
 )
 statuses = {
     "Pending": ("Confirmed", "Cancelled"),
@@ -49,7 +49,18 @@ class Account(UserMixin, db.Model):
         return f"{self.id}.{self.revision}"
 
 
+class SocialIdentity(db.Model):
+    provider = db.Column(db.String(12), primary_key=True)
+    subject = db.Column(db.String(255), primary_key=True)
+    account_id = db.Column(
+        db.Integer, db.ForeignKey("account.id"), unique=True, nullable=False
+    )
+    account = db.relationship(Account, backref=db.backref("identity", uselist=False))
+
+
 class Product(db.Model):
+    currency = db.Column(db.String(3), nullable=False, default="EGP")
+    spec = db.Column(db.JSON)
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(110), nullable=False)
     brand = db.Column(db.String(70), nullable=False)
@@ -63,6 +74,12 @@ class Product(db.Model):
     active = db.Column(db.Boolean, default=True, nullable=False)
     __table_args__ = (db.CheckConstraint("stock >= 0 AND cents > 0"),)
 
+    @property
+    def serving_price(self):
+        if self.spec:
+            n = self.spec["servings"]
+            return (self.cents + n // 2) // n
+
     def public(self):
         return {
             "id": self.id,
@@ -72,6 +89,8 @@ class Product(db.Model):
             "stock": self.stock,
             "image": self.image,
             "category": self.category,
+            "perServing": self.serving_price,
+            **(self.spec or {}),
         }
 
 
@@ -87,6 +106,41 @@ class Purchase(db.Model):
     lines = db.Column(db.JSON, nullable=False)
     total = db.Column(db.BigInteger, nullable=False)
 
+    @property
+    def currency(self):
+        return self.lines[0].get("currency", "USD") if self.lines else "USD"
+
+
+class CatalogRelease(db.Model):
+    name = db.Column(db.String(60), primary_key=True)
+
+
+def install_catalog(conn):
+    """Preserve legacy rows and their IDs, including references in old orders."""
+    release = "egypt-2026-12"
+    if conn.scalar(
+        db.select(CatalogRelease.name).where(CatalogRelease.name == release)
+    ):
+        return
+    fields = {col["name"] for col in inspect(conn).get_columns("product")}
+    if "currency" not in fields:
+        conn.exec_driver_sql(
+            "ALTER TABLE product ADD COLUMN currency VARCHAR(3) NOT NULL DEFAULT 'USD'"
+        )
+        conn.execute(Product.__table__.update().values(active=False))
+    if "spec" not in fields:
+        conn.exec_driver_sql("ALTER TABLE product ADD COLUMN spec JSON")
+    rows = json.loads(
+        Path(__file__).with_name("catalog.json").read_text(encoding="utf8")
+    )
+    for row in rows:
+        row["spec"] = {
+            key: row.pop(key)
+            for key in ("pack", "servings", "flavor", "source", "checked")
+        }
+    conn.execute(Product.__table__.insert(), rows)
+    conn.execute(CatalogRelease.__table__.insert().values(name=release))
+
 
 class LoginLimit(db.Model):
     bucket = db.Column(db.String(64), primary_key=True)
@@ -98,9 +152,7 @@ def initialize():
     """Serialize initial catalog creation across both workers and serverless instances."""
     app = current_app._get_current_object()
     with _setup_lock:
-        if g.get("initial") or (
-            not app.config.get("DEMO") and app.extensions.get("store_ready")
-        ):
+        if not app.config.get("DEMO") and app.extensions.get("store_ready"):
             g.store_ready = True
             return
         with db.engine.begin() as conn:
@@ -109,11 +161,7 @@ def initialize():
             else:
                 conn.exec_driver_sql("BEGIN IMMEDIATE")
             db.metadata.create_all(conn)
-            if conn.scalar(db.select(Product.id).limit(1)) is None:
-                source = (
-                    Path(__file__).with_name("catalog.json").read_text(encoding="utf8")
-                )
-                conn.execute(Product.__table__.insert(), json.loads(source))
+            install_catalog(conn)
             password = app.config.get("ADMIN_PASSWORD_HASH")
             if password and not conn.scalar(
                 db.select(Account.id).where(Account.username == "admin")

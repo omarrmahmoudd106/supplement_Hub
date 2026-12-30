@@ -2,18 +2,27 @@
 
 [Open the live demo](https://supplement-hub-seven.vercel.app/) · [Browse products](https://supplement-hub-seven.vercel.app/shop)
 
-A responsive Flask storefront for sports nutrition. Compare supplements across six categories, save favorites, manage a cart and follow orders from checkout to delivery. Sellers manage listings and the store owner controls inventory, accounts and order fulfillment.
+A responsive Flask storefront for sports nutrition in Egypt. Compare supplements across six categories, save favorites, manage a cart and follow orders from checkout to delivery. Sellers manage listings and the store owner controls inventory, accounts and order fulfillment.
 
-![Supplement Hub sports nutrition collection](public/hero.webp)
+[Google and Facebook setup in Arabic](SOCIAL-LOGIN.md) · [Privacy and account deletion](https://supplement-hub-seven.vercel.app/privacy)
 
 ## Features
 
-- Search by product, brand or category. Sort by price or newest listing.
+- Filter by budget and category. Search by product, brand, pack size or flavor.
+- Compare up to three packs and sort by pack price, cost per serving or newest listing.
+- Shop the three interactive product photos in the homepage banner.
 - Guest wishlist and cart on this device, account checkout and order history.
-- USD prices and cash on delivery. No payment cards are collected.
+- EGP prices and demo checkout. No cards are collected or orders shipped.
+- Optional Google Identity Services and Facebook Login. Provider IDs stay separate from local accounts.
 - Buyer, seller and administrator permissions. Only the administrator can enable sellers.
 - Transactional stock updates, repeat submission protection and stock restoration on cancellation.
 - Validated product photos, CSRF-protected forms, session revocation and password hashing.
+
+## Egyptian catalog
+
+The 24 products from 11 brands in [catalog.json](catalog.json) include dated EGP prices, pack sizes, servings and retailer links. Photos and reference prices come from [Muscle Hub Egypt](https://musclehubegy.com/) as checked on 30 December 2026. Prices are a snapshot and availability is simulated. Check the retailer and packaging before any purchase. Names and images belong to their respective owners. Obtain permission for commercial use.
+
+The one-time catalog update archives USD listings while preserving their IDs, past order prices, accounts and permissions. Set a new EGP price and review the category to republish a legacy listing. Browser cart and wishlist keys are separate for EGP. Existing databases keep administrator changes across deployments. Changing a product identity or its price clears the associated retailer reference. Edit published prices in the dashboard, not by editing the seed file.
 
 ## Local development
 
@@ -50,7 +59,9 @@ Use a dedicated empty database for a new store. SQLite is the local development 
 - `accounts.py`, `orders.py` and `management.py` implement store workflows.
 - `templates/` and `public/` contain the responsive UI and self-hosted assets.
 
-The images illustrate the starter catalog. Brand names belong to their respective owners. Font licenses are included in `public/fonts/`.
+- `social.py` verifies provider identities and implements social account removal.
+
+Font licenses are included in `public/fonts/`.
 
 ## Hosted demonstration
 
@@ -68,4 +79,4 @@ For a commercial launch use a suitable hosting plan, a dedicated PostgreSQL data
 
 ## Verification
 
-Run `python -m unittest discover -s tests -v` from the repository root with dependencies installed. The suite creates isolated temporary databases. It covers public product pages, account permissions, CSRF, image uploads, checkout validation, rollback, order status transitions and cancellation.
+Run `python -m unittest discover -s tests -v` from the repository root with dependencies installed. The suite creates isolated temporary databases. It covers public product pages, account permissions, CSRF, image uploads, checkout validation, rollback, order status transitions and cancellation. Additional tests exercise catalog migration, currency handling and simulated social provider responses. Real provider login still needs configured developer apps.

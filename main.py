@@ -13,6 +13,7 @@ from sqlalchemy.pool import NullPool
 from werkzeug.exceptions import HTTPException
 
 import snapshots
+import social
 from accounts import accounts
 from management import management
 from models import Account, Product, categories, db, initialize, statuses
@@ -78,6 +79,7 @@ def create_app(settings=None):
             SQLALCHEMY_ENGINE_OPTIONS=snapshots.snapshot_options(),
             DEMO=True,
         )
+    social.configure(app)
     if settings:
         app.config.update(settings)
     db.init_app(app)
@@ -91,12 +93,13 @@ def create_app(settings=None):
             return
         if app.config["PREVIEW"] and (
             request.method not in ("GET", "HEAD", "OPTIONS")
-            or request.blueprint in ("accounts", "orders", "management")
+            or request.blueprint in ("accounts", "orders", "management", "social")
         ):
             return render_template("preview.html", catalog=[]), 503
         initialize()
 
     CSRFProtect(app)
+    app.register_blueprint(social.bp)
     app.register_blueprint(accounts)
     app.register_blueprint(orders)
     app.register_blueprint(management)
@@ -112,18 +115,24 @@ def create_app(settings=None):
                 "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
             }
         )
+        social.headers(resp)
         if request.endpoint != "static":
             resp.headers["Cache-Control"] = "private, no-store"
         return resp
 
     @app.template_filter("money")
-    def money(value):
-        return f"${value // 100:,}.{value % 100:02}"
+    def money(value, currency="EGP"):
+        if currency == "USD":
+            return f"${value // 100:,}.{value % 100:02}"
+        extra = f".{value % 100:02}" if value % 100 else ""
+        return f"EGP {value // 100:,}{extra}"
 
     def products():
         if "products" not in g:
             g.products = db.session.scalars(
-                db.select(Product).filter_by(active=True).order_by(Product.id)
+                db.select(Product)
+                .filter_by(active=True, currency="EGP")
+                .order_by(Product.id)
             ).all()
         return g.products
 
@@ -147,6 +156,13 @@ def create_app(settings=None):
         return render_template(
             "home.html",
             reps=reps,
+            hero=[
+                p
+                for n in (97, 99, 92)
+                for p in all_products
+                if p.image == f"/products/egypt-{n}.webp" and p.stock
+            ],
+            brand_count=len({p.brand for p in all_products}),
             picks=(picks + [p for p in all_products if p.stock and p not in picks])[:4],
         )
 
@@ -170,6 +186,10 @@ def create_app(settings=None):
     @app.get("/cart")
     def cart():
         return render_template("cart.html")
+
+    @app.get("/privacy")
+    def privacy():
+        return render_template("privacy.html")
 
     @app.get("/about")
     def about():

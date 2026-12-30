@@ -144,6 +144,15 @@ def edit(id=None):
             else:
                 p = Product(owner=current_user.id, image="")
                 db.session.add(p)
+            # A changed product or price must not inherit another listing's source.
+            if photo or (p.name, p.brand, p.category, p.cents) != (
+                field("name"),
+                field("brand"),
+                field("category"),
+                int(Decimal(field("price")) * 100),
+            ):
+                p.spec = None
+            p.currency = "EGP"
             p.name, p.brand, p.category = (
                 field("name"),
                 field("brand"),
@@ -168,6 +177,9 @@ def edit(id=None):
 @staff
 def visibility(id):
     p = managed_product(id)
+    if p.currency != "EGP":
+        flash("Set a new EGP price before publishing this archived USD item.", "error")
+        return redirect(f"/edit_product/{p.id}")
     p.active = not p.active
     db.session.commit()
     flash("Product published." if p.active else "Product archived.")

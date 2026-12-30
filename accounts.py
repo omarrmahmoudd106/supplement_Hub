@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from models import Account, LoginLimit, db
+from social import options
 
 accounts = Blueprint("accounts", __name__)
 
@@ -92,7 +93,12 @@ def login():
                 )
             )
             key = throttle(user.username if user else identity)
-            if user and user.enabled and check_password_hash(user.password, password):
+            if (
+                user
+                and user.enabled
+                and user.password
+                and check_password_hash(user.password, password)
+            ):
                 db.session.execute(
                     db.delete(LoginLimit).where(LoginLimit.bucket == key)
                 )
@@ -102,7 +108,9 @@ def login():
                 session.permanent = True
                 return redirect(dest)
             flash("Check your sign-in details or contact the store owner.", "error")
-    return render_template("auth.html", signup=signup, dest=dest)
+    return render_template(
+        "auth.html", signup=signup, dest=dest, providers=options(dest)
+    )
 
 
 @accounts.post("/logout")
@@ -126,6 +134,8 @@ def dashboard():
 def profile():
     if request.method == "POST":
         if field("action") == "password":
+            if current_user.identity:
+                abort(403)
             new = request.form.get("new_password", "")
             if not check_password_hash(
                 current_user.password, request.form.get("old_password", "")

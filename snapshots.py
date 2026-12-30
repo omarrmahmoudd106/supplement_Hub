@@ -21,6 +21,10 @@ OBJECT = "demo/store-v1.bin"
 MAX_SIZE = 8 * 1024 * 1024
 
 
+def may_write():
+    return request.method == "POST" or request.endpoint == "social.facebook_callback"
+
+
 class Busy(Exception):
     pass
 
@@ -40,7 +44,7 @@ class PrivateStore:
         # Capture the storage API's version before any mutation. The HTTP
         # representation ETag can differ from the object version used by PUT.
         version = None
-        if request.method == "POST":
+        if may_write():
             metadata = requests.get(
                 "https://vercel.com/api/blob",
                 params={"url": OBJECT},
@@ -59,7 +63,7 @@ class PrivateStore:
         if response.status_code == 404 and not version:
             return None, b""
         response.raise_for_status()
-        if request.method == "POST" and not version:
+        if may_write() and not version:
             raise Busy
         return version, self.cipher.decrypt(response.content)
 
@@ -123,7 +127,7 @@ def install(app, store):
         db.session.remove()
         data = g.sqlite_path.read_bytes()
         # Fresh catalogs on read-only visits need no write until the first change.
-        if request.method != "POST" or g.initial == data:
+        if not may_write() or g.initial == data:
             return response
         try:
             store.save(g.etag, data)
