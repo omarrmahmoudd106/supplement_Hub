@@ -12,7 +12,7 @@ from pathlib import Path
 
 import requests
 from cryptography.fernet import Fernet, InvalidToken
-from flask import g, request, session
+from flask import current_app, g, request, session
 from sqlalchemy.pool import NullPool
 
 from models import db
@@ -37,15 +37,31 @@ class PrivateStore:
         self.cipher = Fernet(key)
 
     def read(self):
+        # Capture the storage API's version before any mutation. The HTTP
+        # representation ETag can differ from the object version used by PUT.
+        version = None
+        if request.method == "POST":
+            metadata = requests.get(
+                "https://vercel.com/api/blob",
+                params={"url": OBJECT},
+                headers=self.headers | {"x-api-version": "13"},
+                timeout=10,
+                allow_redirects=False,
+            )
+            if metadata.status_code != 404:
+                metadata.raise_for_status()
+                version = metadata.json().get("etag")
+                if not version:
+                    raise Busy
         response = requests.get(
             self.url, headers=self.headers, timeout=10, allow_redirects=False
         )
-        if response.status_code == 404:
+        if response.status_code == 404 and not version:
             return None, b""
         response.raise_for_status()
-        if not response.headers.get("ETag"):
+        if request.method == "POST" and not version:
             raise Busy
-        return response.headers["ETag"], self.cipher.decrypt(response.content)
+        return version, self.cipher.decrypt(response.content)
 
     def save(self, etag, data):
         if len(data) > MAX_SIZE:
@@ -67,6 +83,12 @@ class PrivateStore:
             timeout=12,
             allow_redirects=False,
         )
+        if result.status_code not in (200, 201):
+            current_app.logger.warning(
+                "Snapshot save returned HTTP %s (update=%s)",
+                result.status_code,
+                bool(etag),
+            )
         if result.status_code in (409, 412):
             raise Busy
         if result.status_code not in (200, 201):
