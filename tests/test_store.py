@@ -83,7 +83,7 @@ class StoreTests(unittest.TestCase):
         self.assertIn("Creatine Monohydrate", self.client.get("/shop").text)
         self.assertEqual(self.client.get("/product/9999").status_code, 404)
         with self.app.app_context():
-            self.assertEqual(Product.query.count(), 12)
+            self.assertEqual(Product.query.count(), 24)
 
     def test_registration_permissions_and_csrf(self):
         self.assertEqual(self.client.post("/signup").status_code, 400)
@@ -119,13 +119,13 @@ class StoreTests(unittest.TestCase):
             payload | {"image": (io.BytesIO(sample.read_bytes()), "sample.webp")},
         )
         self.assertEqual(resp.status_code, 302)
-        self.assertEqual(self.client.get("/media/13.webp").mimetype, "image/webp")
-        self.post("/product/13/visibility", {}, "/seller")
-        self.assertEqual(self.client.get("/product/13").status_code, 404)
+        self.assertEqual(self.client.get("/media/25.webp").mimetype, "image/webp")
+        self.post("/product/25/visibility", {}, "/seller")
+        self.assertEqual(self.client.get("/product/25").status_code, 404)
 
     def test_order_cancel_and_restock_once(self):
         self.signup()
-        response = self.place([[1, 2, 4999]])
+        response = self.place([[1, 2, 470000]])
         self.assertEqual(response.location, "/order/1")
         self.assertEqual(self.stock(), 98)
         cancel = "/order/1/status"
@@ -138,7 +138,7 @@ class StoreTests(unittest.TestCase):
 
     def test_order_permissions(self):
         self.signup()
-        self.place([[1, 1, 4999]])
+        self.place([[1, 1, 470000]])
         self.assertEqual(
             self.post(
                 "/order/1/status", {"status": "Confirmed"}, "/order/1"
@@ -170,9 +170,9 @@ class StoreTests(unittest.TestCase):
         self.signup()
         for lines in (
             [[1, 1, 1]],
-            [[1, 1, 4999], [4, 38, 3475]],
-            [[1, 1, 4999], [1, 1, 4999]],
-            [[1, -1, 4999]],
+            [[1, 1, 470000], [4, 38, 160000]],
+            [[1, 1, 470000], [1, 1, 470000]],
+            [[1, -1, 470000]],
         ):
             self.assertEqual(self.place(lines).location, "/cart")
             self.assertEqual(self.stock(), 100)
