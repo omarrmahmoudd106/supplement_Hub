@@ -65,3 +65,7 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 The demo reads a private encrypted SQLite snapshot into a new temporary file per request. Updates use ETag preconditions. A conflict requires a refresh and review. This storage mode has an 8 MiB database cap and is intended for low traffic. Keep the data key backed up privately. Rotating it requires re-encrypting the snapshot first.
 
 For a commercial launch use a suitable hosting plan, a dedicated PostgreSQL database, production secrets and reviewed business policies. Setting DATABASE_URL selects PostgreSQL and starts a separate database. Demo data is never imported automatically.
+
+## Verification
+
+Run `python -m unittest discover -s tests -v` from the repository root with dependencies installed. The suite creates isolated temporary databases. It covers public product pages, account permissions, CSRF, image uploads, checkout validation, rollback, order status transitions and cancellation.
