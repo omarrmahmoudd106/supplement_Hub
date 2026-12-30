@@ -1,0 +1,69 @@
+{% from 'ui.html' import icon, logo, csrf, card, section_head, heart, order_list, fields with context %}
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Sports Nutrition{% endblock %} · Supplement Hub</title>
+<meta name="description" content="Explore protein, creatine, pre-workout, amino acids, vitamins and hydration at Supplement Hub. Compare brands, save favorites and manage orders.">
+<meta name="theme-color" content="#101010">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="application/json" id="catalog">{{catalog|tojson}}</script>
+<script defer src="/ui.js"></script>
+</head>
+<body>
+{% include "icons.html" %}
+<a href="#main" class="skip">Skip to content</a>
+<header>
+ <div class="wrap bar">
+  <button aria-label="Open navigation" class="iconbtn mobile" data-open="navigation">{{icon('menu')}}</button>
+  {{logo()}}
+  <nav class="desktop">
+   <a href="/" {% if request.path=='/' %}aria-current="page"{% endif %}>Home</a>
+   <details><summary {% if request.path=='/shop' or request.endpoint=='product' %}aria-current="page"{% endif %}>Shop {{icon("chevron",14)}}</summary>
+   <div class="popover"><a href="/shop">All products {{icon("arrow",16)}}</a>
+    {% for cat in categories %}<a href="/shop?category={{cat|urlencode}}">{{cat}}</a>{% endfor %}
+   </div></details>
+   <button data-open="brands">Brands</button>
+   <a href="/about" {% if request.path=='/about' %}aria-current="page"{% endif %}>About us</a>
+  </nav>
+  <div class="actions">
+   <button class="iconbtn" data-open="search" aria-label="Search products">{{icon("search",23)}}</button>
+   <a class="iconbtn desktop" href="/wishlist" aria-label="Wishlist">{{icon("heart")}}<span id="saved-dot" hidden></span></a>
+   {% if current_user.is_authenticated %}
+   <details class="desktop"><summary aria-label="My account" class="iconbtn">{{icon('user')}}</summary><div class="popover">
+   <a href="/dashboard">Dashboard</a><a href="/orders">My orders</a><a href="/profile">Profile</a><form method="post" action="/logout">{{csrf()}}<button>Sign out</button></form></div></details>
+   {% else %}<a href="/login" aria-label="Sign in" class="iconbtn desktop" {% if preview %}data-open="offline"{% endif %}>{{icon('user')}}</a>{% endif %}
+   <i class="divider desktop"></i>
+   <button class="iconbtn basket" aria-label="Open cart" data-open="basket">{{icon("bag",24)}}<span data-count>0</span></button>
+  </div>
+ </div>
+</header>
+<main id="main">
+{% for type,message in get_flashed_messages(with_categories=true) %}<div role="status" class="flash wrap {{type}}">{{message}}<button aria-label="Dismiss" data-dismiss>{{icon('close',18)}}</button></div>{% endfor %}
+{% block body %}{% endblock %}
+</main>
+<footer><div class="wrap">
+ <div class="footer-inner">{{logo()}}<div><a href="/shop">Shop all</a><button data-open="brands">Brands</button><a href="/about">About us</a><a href="/wishlist">Wishlist</a><a href="/orders" {% if preview %}data-open="offline"{% endif %}>My orders</a></div></div>
+ <div class="spread fine"><span>© 2026 Supplement Hub</span><span>United States Dollar (USD)</span></div>
+</div></footer>
+{% macro dialog(id,title,css='') %}<dialog id="{{id}}" aria-labelledby="{{id}}-title" class="{{css}}"><div class="dialogtop spread"><h2 id="{{id}}-title">{{title}}</h2><button type="button" class="iconbtn" aria-label="Close" data-close>{{icon('close')}}</button></div>{{caller()}}</dialog>{% endmacro %}
+{% call dialog('search','Search products') %}
+<form action="/shop" class="searchform"><input type="search" name="search" placeholder="Try creatine or whey…" aria-label="Search the store" autofocus maxlength="80" autocomplete="off"><button aria-label="Search" class="iconbtn">{{icon("search")}}</button></form>
+<div class="suggestions" aria-live="polite"></div>
+{% endcall %}
+{% call dialog('brands','Shop by brand') %}
+<div class="brand-list">{% for brand in catalog|map(attribute='brand')|unique|sort %}<a href="/shop?brand={{brand|urlencode}}">{{brand}}{{icon('arrow',17)}}</a>{% endfor %}</div>
+{% endcall %}
+{% call dialog('navigation','Menu','drawer left') %}
+<div class="menu"><a href="/">Home</a><a href="/shop">Shop all</a><button data-open="brands">Brands</button><a href="/about">About us</a><a href="/wishlist">Wishlist</a>
+{% if current_user.is_authenticated %}<a href="/dashboard">Dashboard</a><a href="/orders">My orders</a><a href="/profile">Profile</a><form method="post" action="/logout">{{csrf()}}<button>Sign out</button></form>{% else %}<a href="/login" {% if preview %}data-open="offline"{% endif %}>Sign in</a>{% endif %}</div>
+{% endcall %}
+{% call dialog('basket','Your cart','drawer') %}
+<div data-lines></div><div class="summary" data-has-items hidden><div class="spread"><strong>Subtotal</strong><strong data-total></strong></div><a href="/cart" class="btn wide">View cart {{icon('arrow')}}</a></div>
+<button class="continue" data-close>Continue shopping</button>
+{% endcall %}
+{% if preview %}{% call dialog('offline','Store preview') %}<p>Browse the catalog, save favorites and build your cart. Accounts and checkout are paused until the store opens.</p><a class="btn black" href="/shop">Shop all</a>{% endcall %}{% endif %}
+<div id="toast" role="status" hidden></div>
+</body></html>

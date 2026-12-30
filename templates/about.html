@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}About us{% endblock %}
+{% block body %}
+<section class="wrap page"><div class="about"><div><div class="eyebrow"><i></i>Supplement Hub</div><h1>About us</h1>
+ <p>Supplement Hub brings sports nutrition brands together in one store. Explore protein powders, compare pre-workouts or save your go-to creatine for your next order.</p>
+ <a class="btn" href="/shop">Shop all {{icon("arrow")}}</a></div><img src="/hero.webp" alt="Supplement Hub selection"></div>
+<div class="narrow faq-list"><h2>Shopping with us</h2>
+{% for title,body in [('How do I pay?', 'Prices are in US dollars. Delivery is included in the order total and you pay in cash when your order arrives.'),('Where can I track an order?', 'Sign in and open My orders. Select an order to see the latest status. You can cancel while the status is Pending.'),('Where are my saved products?', 'Your wishlist and cart are saved in this browser. Use the heart icon to revisit your wishlist on this device.'),('How do I list products?', 'Create an account. The store administrator can grant a seller role. Approved sellers manage their listings from the dashboard.')] %}
+<details class="faq"><summary>{{title}} {{icon("chevron",18)}}</summary><p>{{body}}</p></details>{% endfor %}</div></section>
+{% endblock %}

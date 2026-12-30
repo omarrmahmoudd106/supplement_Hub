@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Whey Gold",
+    "brand": "MuscleBlaze",
+    "category": "Protein",
+    "description": "A whey protein powder. Compare the pack size and ingredients on the label before choosing your shake.",
+    "cents": 4999,
+    "stock": 100,
+    "image": "/products/whey-gold.webp"
+  },
+  {
+    "name": "Creatine Monohydrate",
+    "brand": "Jacked Factory",
+    "category": "Creatine",
+    "description": "Unflavored creatine monohydrate from the Essential Series. The 425 g tub lists 85 servings.",
+    "cents": 2999,
+    "stock": 150,
+    "image": "/products/creatine-monohydrate.webp"
+  },
+  {
+    "name": "Instantized BCAA",
+    "brand": "Optimum Nutrition",
+    "category": "Amino Acids",
+    "description": "A powdered blend of three branched-chain amino acids in a 2:1:1 ratio.",
+    "cents": 3499,
+    "stock": 80,
+    "image": "/products/instantized-bcaa.webp"
+  },
+  {
+    "name": "Pre Extreme",
+    "brand": "RAW",
+    "category": "Pre-Workout",
+    "description": "Fruit Burst pre-workout powder. This product contains caffeine. Check the label and warnings before use.",
+    "cents": 3475,
+    "stock": 15,
+    "image": "/products/pre-extreme.webp"
+  },
+  {
+    "name": "Mass Gainer Pro",
+    "brand": "MuscleBlaze",
+    "category": "Protein",
+    "description": "A powdered weight gainer from the MuscleBlaze Pro line. Check the package for the complete nutrition panel.",
+    "cents": 5999,
+    "stock": 9,
+    "image": "/products/mass-gainer-pro.webp"
+  },
+  {
+    "name": "Omega-3 Fish Oil",
+    "brand": "Nutrition Planet",
+    "category": "Vitamins",
+    "description": "Fish oil softgels. Check the label for ingredients and fish allergen information.",
+    "cents": 1999,
+    "stock": 30,
+    "image": "/products/omega-3-fish-oil.webp"
+  },
+  {
+    "name": "Gold Standard Casein",
+    "brand": "Optimum Nutrition",
+    "category": "Protein",
+    "description": "Casein protein powder from the Gold Standard range. Contains milk.",
+    "cents": 4499,
+    "stock": 20,
+    "image": "/products/gold-standard-casein.webp"
+  },
+  {
+    "name": "Liquid L-Carnitine",
+    "brand": "Nutrex",
+    "category": "Amino Acids",
+    "description": "Berry Blast liquid L-carnitine. The bottle lists 31 servings.",
+    "cents": 2750,
+    "stock": 15,
+    "image": "/products/liquid-l-carnitine.webp"
+  },
+  {
+    "name": "Vitamin D3",
+    "brand": "Bluebonnet",
+    "category": "Vitamins",
+    "description": "Vitamin D3 in capsule form. Check the strength on the label before buying.",
+    "cents": 1499,
+    "stock": 50,
+    "image": "/products/vitamin-d3.webp"
+  },
+  {
+    "name": "ZMA",
+    "brand": "HealthVit",
+    "category": "Vitamins",
+    "description": "A mineral blend with zinc, magnesium and vitamin B6 in capsule form.",
+    "cents": 2199,
+    "stock": 22,
+    "image": "/products/zma.webp"
+  },
+  {
+    "name": "Hydration Electrolytes",
+    "brand": "Nature's Nutrition",
+    "category": "Hydration",
+    "description": "A fruit-flavored powdered electrolyte blend for mixing with water.",
+    "cents": 1875,
+    "stock": 35,
+    "image": "/products/hydration-electrolytes.webp"
+  },
+  {
+    "name": "Complete Plant Protein",
+    "brand": "Dymatize",
+    "category": "Protein",
+    "description": "A plant-based protein powder made with a blend of plant proteins.",
+    "cents": 3999,
+    "stock": 13,
+    "image": "/products/complete-plant-protein.webp"
+  }
+]

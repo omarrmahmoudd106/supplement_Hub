@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{'Admin' if admin else 'Seller'}} dashboard{% endblock %}
+{% block body %}
+<section class="wrap page manage">
+<div class="spread"><h1>{{'Admin' if admin else 'Seller'}} dashboard</h1><a class="btn black" href="/add_product">{{icon("plus",18)}} Add product</a></div>
+<div class="tabs"><a href="#stock">Inventory ({{items|length}})</a>{% if admin %}<a href="#orders">Orders ({{rows|length}})</a><a href="#users">Accounts ({{users|length}})</a>{% endif %}<a href="/profile">Settings</a></div>
+<h2 id="stock">Inventory</h2>
+{% if items %}<div class="tablebox"><table>
+<thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Visibility</th><th>Actions</th></tr></thead>
+<tbody>{% for p in items %}<tr><td><div class="mini"><img src="{{p.image}}" alt="" width="44" height="52"><div>{{p.name}}<small>{{p.brand}}</small></div></div></td><td>{{p.category}}</td><td>{{p.cents|money}}</td><td>{{p.stock}}</td><td>{{'Live' if p.active else 'Archived'}}</td><td><div class="mini"><a href="/edit_product/{{p.id}}" class="link">Edit</a><form method="post" action="/product/{{p.id}}/visibility" data-confirm="{{'Archive' if p.active else 'Publish'}} this listing?">{{csrf()}}<button class="link">{{'Archive' if p.active else 'Publish'}}</button></form></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>No listings yet. Add your first product to get started.</p>{% endif %}
+{% if admin %}
+<h2 id="orders">Orders</h2>{{order_list(rows)}}
+<h2 id="users">Accounts</h2>
+<p>Changing a role signs the user out. Removing seller access archives their listings.</p>
+<div class="tablebox"><table><thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Access</th></tr></thead><tbody>
+{% for user in users %}<tr><td>{{user.username}}</td><td>{{user.email or '—'}}</td>
+{% if user.role=='admin' %}<td>Admin</td><td>Owner</td>{% else %}
+<td><form class="mini" method="post" action="/admin/users/{{user.id}}" data-confirm="Save this account role?">{{csrf()}}<select name="role" aria-label="Role for {{user.username}}">{% for role in ['buyer','seller'] %}<option value="{{role}}" {% if role==user.role %}selected{% endif %}>{{role|capitalize}}</option>{% endfor %}</select><button class="link">Save</button></form></td>
+<td><form method="post" action="/admin/users/{{user.id}}" data-confirm="Change this account’s access?">{{csrf()}}<button name="action" value="toggle" class="link">{{'Suspend' if user.enabled else 'Reactivate'}}</button></form></td>
+{% endif %}</tr>{% endfor %}
+</tbody></table></div>
+{% endif %}</section>
+{% endblock %}

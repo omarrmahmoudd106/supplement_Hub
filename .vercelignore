@@ -1,0 +1,13 @@
+.env*
+.venv/
+instance/
+tests/
+*.db
+*.sql
+*.zip
+*.log
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.github/
+README.md

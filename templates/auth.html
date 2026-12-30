@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{'Create an account' if signup else 'Sign in'}}{% endblock %}
+{% block body %}
+<section class="wrap page auth"><div class="panel">
+<div class="eyebrow"><i></i>Supplement Hub</div><h1>{{'Create account' if signup else 'Welcome back'}}</h1>
+<form class="stack" method="post">{{csrf()}}
+<label>{{'Username' if signup else 'Username or email'}}<input name="username" autocomplete="username" required value="{{request.form.get('username','')}}" maxlength="{{40 if signup else 254}}" {% if signup %}minlength="3" pattern="[A-Za-z0-9_]+" placeholder="Letters, numbers or underscores"{% endif %}></label>
+{% if signup %}<label>Email address<input type="email" autocomplete="email" name="email" required maxlength="254" value="{{request.form.get('email','')}}"></label>{% endif %}
+<label>Password<input type="password" name="password" required maxlength="128" {% if signup %}minlength="10" placeholder="At least 10 characters" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}></label>
+<button class="btn wide">{{'Create account' if signup else 'Sign in'}} {{icon("arrow")}}</button>
+</form><p>{{'Already registered?' if signup else 'New to Supplement Hub?'}} <a class="link" href="/{{'login' if signup else 'signup'}}?next={{dest}}">{{'Sign in' if signup else 'Create an account'}}</a></p>
+</div></section>
+{% endblock %}

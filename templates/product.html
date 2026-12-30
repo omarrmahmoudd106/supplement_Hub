@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{p.name}} by {{p.brand}}{% endblock %}
+{% block body %}
+<section class="wrap page">
+ <div class="crumb"><a href="/">Home</a>{{icon('right',14)}}<a href="/shop">Shop</a>{{icon('right',14)}}<a href="/shop?category={{p.category|urlencode}}">{{p.category}}</a></div>
+ <div class="detail">
+ <div class="photo">{{heart(p)}}<img width="440" height="450" alt="{{p.brand}} {{p.name}}" src="{{p.image}}"></div>
+ <div><a href="/shop?brand={{p.brand|urlencode}}" class="brand">{{p.brand}}</a><h1>{{p.name}}</h1>
+ <div class="spread"><strong class="price">{{p.cents|money}}</strong><span class="tag">{{p.stock|string+' in stock' if p.stock else 'Sold out'}}</span></div>
+ <p>{{p.description}}</p>
+ {% if p.stock %}
+ <div class="buy"><div class="counter"><button data-step="-1" aria-label="Decrease quantity">{{icon("minus",18)}}</button><input id="quantity" type="number" value="1" min="1" max="{{[p.stock,99]|min}}" aria-label="Quantity"><button data-step="1" aria-label="Increase quantity">{{icon("plus",18)}}</button></div>
+ <button class="btn" data-add="{{p.id}}">{{icon('bag',20)}} Add to cart</button></div>
+ {% endif %}
+ <div class="note">{{icon("truck",21)}} Pay cash on delivery</div>
+ <details class="faq"><summary>Product information {{icon('chevron',18)}}</summary><p>Check the package for the latest ingredients, serving size, allergens and warnings. Contact the seller through the store owner if the label differs from the listing.</p></details>
+ </div></div>
+</section>
+{% if related %}<section class="wrap picks">{{section_head('You may also like')}}<div class="products">{% for p in related %}{{card(p)}}{% endfor %}</div></section>{% endif %}
+{% endblock %}
